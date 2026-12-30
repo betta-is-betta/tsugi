@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e6ebee">
+<title>Tsugi: speak Japanese ten phrases at a time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6ebee;--sign:#fff;--ink:#17233b;--soft:#56627a;--rule:#c5ced6;--say:#00754f;--hear:#5446b0;--on:#fff;--edge:#ffcf24;--dk:#17233b;--good:#00754f;--mid:#855600;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#10171f;--sign:#1b2530;--ink:#eef2f6;--soft:#a5b2c1;--rule:#37475a;--say:#3ec793;--hear:#a99ef7;--on:#10171f;--good:#3ec793;--mid:#ffcf24;--bad:#ff9288}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 "BIZ UDPGothic","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button,select,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default}
+ol,ul{list-style:none}
+svg{display:block;flex:none}
+#app{--line:var(--say);height:100vh;height:100dvh;max-width:32rem;margin:auto;display:flex;flex-direction:column}
+#app.hear,.line.hear{--line:var(--hear)}
+.line.say{--line:var(--say)}
+:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+.top{display:flex;align-items:center;gap:.5rem;padding:calc(env(safe-area-inset-top) + .5rem) .75rem .5rem}
+.tt{flex:1;font-weight:700;text-align:center;outline:none}
+.ic{width:44px;height:44px;display:grid;place-items:center}
+.logo{font-size:1.4rem;font-weight:700}
+.body{flex:1;overflow-y:auto;padding:.5rem 1rem 1.5rem;display:flex;flex-direction:column;gap:1rem}
+.body>*{flex-shrink:0}
+h1{font-size:1.6rem;line-height:1.25;text-wrap:balance}
+h2{font-size:1.1rem}
+.sign{background:var(--sign);border:2px solid var(--rule);border-radius:4px;padding:1.25rem 1rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.6rem}
+.sign p{max-width:26rem}
+.badge{min-width:2.1rem;height:2.1rem;padding:0 .3rem;display:inline-grid;place-items:center;border:3px solid var(--line);border-radius:6px;font-weight:700;line-height:1;flex:none}
+.setrow{display:flex;align-items:center;gap:.5rem}
+.setrow .ic:disabled{opacity:.25}
+.flip{transform:scaleX(-1)}
+.sub,.fine,.heard{color:var(--soft)}
+.fine{font-size:.9rem}
+.en{font-size:1.15rem;font-weight:700;line-height:1.35;text-wrap:balance}
+.jp{font-size:1.75rem;font-weight:700;line-height:1.9}
+.jp .w{display:inline-block;margin:0 .06em}
+rt{font-size:.42em;font-weight:400;color:var(--soft)}
+.ro{color:var(--soft);font-size:1.05rem}
+.band{align-self:stretch;height:1.4rem;margin:.35rem -.4rem;background:var(--line);position:relative;clip-path:polygon(0 0,calc(100% - .8rem) 0,100% 50%,calc(100% - .8rem) 100%,0 100%)}
+.band::after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - .7rem);width:1.4rem;background:rgba(255,255,255,.5)}
+.blank{border:2px dashed var(--rule);border-radius:4px;padding:1.4rem 1rem;color:var(--soft);width:100%}
+.week,.stops{display:grid;position:relative;width:100%;font-size:.78rem;color:var(--soft)}
+.week{grid-template-columns:repeat(7,1fr)}
+.stops{grid-template-columns:repeat(10,1fr)}
+.week::before,.stops::before{content:"";position:absolute;background:var(--line);height:.4rem;left:7%;right:7%;top:.5rem}
+.stops::before{left:5%;right:5%;top:.35rem;height:.3rem}
+.week li,.stops li{position:relative;text-align:center}
+.week i,.stops i{display:block;margin:0 auto .3rem;width:1.4rem;height:1.4rem;border-radius:50%;background:var(--sign);border:4px solid var(--line)}
+.stops i{width:1rem;height:1rem;border-width:3px;margin-bottom:0}
+.done i{background:var(--line)}
+.now i{box-shadow:0 0 0 4px var(--edge)}
+.week .now{color:var(--ink);font-weight:700}
+.line{display:flex;flex-direction:column;gap:.5rem;text-align:left;background:var(--sign);border:2px solid var(--rule);border-left:.8rem solid var(--line);border-radius:4px;padding:1rem}
+.lt{font-size:1.25rem;font-weight:700}
+.rows{background:var(--sign);border:2px solid var(--rule);border-radius:4px}
+.rows li+li{border-top:1px solid var(--rule)}
+.rows button{width:100%;display:flex;align-items:center;gap:.75rem;padding:.7rem .75rem;text-align:left;min-height:60px}
+.rtx{flex:1;min-width:0}
+.rtx span{display:block;color:var(--soft);font-size:.92rem}
+.rows svg{color:var(--line)}
+.two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.6rem;width:100%}
+.two button,.sec{min-height:48px;border:2px solid var(--line);border-radius:4px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.5rem .75rem;background:var(--sign)}
+.pri{min-height:54px;border-radius:4px;background:var(--line);color:var(--on);font-weight:700;padding:.6rem 1rem}
+.pri:active,.sec:active,.two button:active{transform:translateY(1px)}
+.foot{padding:.75rem 1rem calc(env(safe-area-inset-bottom) + .75rem);display:flex;flex-direction:column;gap:.6rem}
+.foot:empty{display:none}
+.note{border-left:4px solid var(--edge);padding:.1rem 0 .1rem .75rem}
+.hint{font-size:.95rem;color:var(--soft);display:grid;gap:.25rem}
+#fb{display:grid;gap:.75rem}
+.v{font-weight:700;font-size:1.1rem}
+.v.good{color:var(--good)}.v.mid{color:var(--mid)}.v.bad{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{min-height:44px;padding:.3rem .7rem;border-radius:4px;background:var(--sign);border:2px solid var(--good)}
+.chip.mid{border-color:var(--mid);border-style:dashed}
+.chip.no{border-color:var(--bad);color:var(--bad);text-decoration:underline wavy;text-underline-offset:4px}
+.tips{display:grid;gap:.5rem}
+.tips li{display:flex;gap:.6rem;align-items:flex-start}
+.tips button{width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--rule);border-radius:4px;background:var(--sign);flex:none}
+.edge{background:var(--sign);padding:0 1rem calc(env(safe-area-inset-bottom) + .75rem);display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem .75rem;align-items:center}
+.edge::before{content:"";grid-column:1/-1;height:16px;margin:0 -1rem;background:radial-gradient(circle,#c89600 0 3px,transparent 3.5px) 0 0/16px 16px,var(--edge)}
+.edge .nav{min-height:48px;font-weight:700}
+.edge .nav:disabled{opacity:.3}
+.edge .wide{grid-column:1/-1}
+.mic{width:76px;height:76px;border-radius:50%;background:var(--edge);color:var(--dk);display:grid;place-items:center;border:3px solid var(--dk)}
+.mic.on{background:#c1121f;color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(193,18,31,.2)}}
+.opts{display:grid;gap:.7rem}
+.opt{background:var(--sign);border:2px solid var(--rule);border-radius:4px;padding:.6rem .8rem;text-align:left}
+.opt .jp{font-size:1.25rem;display:block}
+.opt.yes{border-color:var(--good);border-width:4px}
+.opt.no{border-color:var(--bad);border-style:dashed}
+.opt.dim{opacity:.5}
+.big{font-size:3rem;font-weight:700;line-height:1}
+.bar{height:.4rem;background:var(--rule)}
+.bar i{display:block;height:100%;background:var(--line)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sign);border-top:2px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{min-height:58px;font-weight:700;color:var(--soft);border-top:5px solid transparent}
+.tabs [aria-current=page]{color:var(--ink);border-top-color:var(--edge)}
+.grp{background:var(--sign);border:2px solid var(--rule);border-radius:4px;padding:1rem;display:grid;gap:.9rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:44px}
+.row.col{flex-direction:column;align-items:stretch;gap:.4rem}
+.row small{display:block;color:var(--soft);font-size:.85rem}
+.row select,.row input[type=password]{min-height:44px;max-width:100%;padding:.4rem .5rem;background:var(--bg);border:2px solid var(--rule);border-radius:4px}
+.row select{max-width:12rem}
+.row input[type=checkbox]{width:26px;height:26px;accent-color:var(--say);flex:none}
+.row input[type=range]{width:10rem;accent-color:var(--say)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+
+/* ---------- Phrases ----------
+   One per line: English | Japanese | optional note
+   Words are separated by spaces. Kanji readings go in [brackets].
+   Every ten lines make one weekly set. */
+const TH=["First hellos","Introducing yourself","Making yourself understood","In the shop","Eating out","Finding your way","Trains and taxis","At the hotel","Small talk","Hobbies","Talking about food","Work and study","Family and home","Making plans","Favors and offers","Health and emergencies","Money, phones and forms","In the neighborhood","Travel and culture","Going deeper"];
+
+const SAY=`
+Hello.|こんにちは
+Good morning.|おはよう ございます
+Good evening.|こんばんは
+Excuse me.|すみません|Use it to get someone's attention. It also works as a light "sorry".
+Nice to meet you.|はじめまして
+Thank you very much.|ありがとう ございます
+How are you?|お元気[げんき] です か|For someone you haven't seen in a while, not a daily greeting.
+The weather is nice, isn't it?|いい 天気[てんき] です ね
+Do you have a moment?|ちょっと いい です か
+Let's meet again.|また 会[あ]いましょう
+
+My name is Alex.|アレックス と いいます|Practice with Alex here, then swap in your own name in real life.
+What is your name?|お名前[なまえ] は 何[なん] です か
+I'm from America.|アメリカ から 来[き]ました
+Where are you from?|ご出身[しゅっしん] は どちら です か
+I'm studying Japanese.|日本語[にほんご] を 勉強[べんきょう] して います
+This is my first time in Japan.|日本[にほん] は 初[はじ]めて です
+I'm here sightseeing.|観光[かんこう] で 来[き]ました
+It's been a week since I came to Japan.|日本[にほん] に 来[き]て 一週間[いっしゅうかん] です
+Do you live around here?|この 辺[へん] に 住[す]んで います か
+I look forward to getting to know you.|どうぞ よろしく お願[ねが]い します|Said at the end of an introduction.
+
+Do you speak English?|英語[えいご] が 話[はな]せます か
+I can speak a little Japanese.|日本語[にほんご] が 少[すこ]し 話[はな]せます
+Could you speak a little more slowly?|もう 少[すこ]し ゆっくり 話[はな]して ください
+Once more, please.|もう 一度[いちど] お願[ねが]い します
+I don't understand.|わかりません
+What does this mean?|これ は どういう 意味[いみ] です か
+How do you say this in Japanese?|これ は 日本語[にほんご] で 何[なん] と 言[い]います か|Point at the thing as you ask.
+How do you read this kanji?|この 漢字[かんじ] は 何[なん] と 読[よ]みます か
+Could you write it down?|書[か]いて もらえます か
+Is my pronunciation okay?|私[わたし] の 発音[はつおん] は 大丈夫[だいじょうぶ] です か
+
+How much is this?|これ は いくら です か
+I'll take this, please.|これ を ください
+I'm just looking.|見[み]て いる だけ です
+Do you have a smaller size?|もっと 小[ちい]さい サイズ は あります か
+Can I try this on?|試着[しちゃく] して も いい です か
+Do you have other colors?|他[ほか] の 色[いろ] は あります か
+Can I pay by card?|カード で 払[はら]えます か
+Can I get this tax-free?|免税[めんぜい] に なります か
+What do you recommend?|おすすめ は 何[なん] です か|Works just as well in a restaurant.
+A bag, please.|袋[ふくろ] を お願[ねが]い します
+
+There are two of us. Do you have room?|二人[ふたり] です が、 入[はい]れます か
+The menu, please.|メニュー を お願[ねが]い します
+Do you have an English menu?|英語[えいご] の メニュー は あります か
+I'll have this.|これ に します
+Could I have some water?|お水[みず] を もらえます か
+What's in this?|これ に は 何[なに] が 入[はい]って います か
+I can't eat meat.|お肉[にく] が 食[た]べられません
+I have an egg allergy.|卵[たまご] アレルギー が あります
+That was delicious.|おいしかった です
+The check, please.|お会計[かいけい] お願[ねが]い します
+
+Where is the station?|駅[えき] は どこ です か
+Where is the restroom?|お手洗[てあら]い は どこ です か
+How do I get to this address?|この 住所[じゅうしょ] に は どう 行[い]けば いい です か
+Is it far from here?|ここ から 遠[とお]い です か
+Can I walk there?|歩[ある]いて 行[い]けます か
+I'm lost.|道[みち] に 迷[まよ]いました
+Where are we on this map?|今[いま] いる 場所[ばしょ] は この 地図[ちず] の どこ です か
+About how many minutes does it take?|何分[なんぷん] ぐらい かかります か
+Is there a convenience store nearby?|近[ちか]く に コンビニ は あります か
+Do I turn right at the next corner?|次[つぎ] の 角[かど] を 右[みぎ] です か
+
+Does this train go to Shibuya?|この 電車[でんしゃ] は 渋谷[しぶや] に 行[い]きます か
+Which platform is it?|何番線[なんばんせん] です か
+What time is the next train?|次[つぎ] の 電車[でんしゃ] は 何時[なんじ] です か
+Where do I change trains?|どこ で 乗[の]り換[か]えます か
+One ticket to Kyoto, please.|京都[きょうと] まで 一枚[いちまい] お願[ねが]い します
+Is this seat free?|この 席[せき]、 空[あ]いて います か
+Does this bus stop at the museum?|この バス は 美術館[びじゅつかん] に 止[と]まります か
+What time is the last train?|終電[しゅうでん] は 何時[なんじ] です か
+To this address, please.|この 住所[じゅうしょ] まで お願[ねが]い します|Show the driver the address as you say it.
+Please stop here.|ここ で 止[と]めて ください
+
+I'd like to check in.|チェックイン を お願[ねが]い します
+I have a reservation.|予約[よやく] して います
+Could you look after my luggage?|荷物[にもつ] を 預[あず]かって もらえます か
+What time does breakfast start?|朝食[ちょうしょく] は 何時[なんじ] から です か
+What's the Wi-Fi password?|Wi-Fi[ワイファイ] の パスワード は 何[なん] です か
+The air conditioner doesn't work.|エアコン が 動[うご]きません
+Could I have one more towel?|タオル を もう 一枚[いちまい] もらえます か
+What time is checkout?|チェックアウト は 何時[なんじ] です か
+Could you call a taxi?|タクシー を 呼[よ]んで もらえます か
+I lost my key.|鍵[かぎ] を なくしました
+
+It's hot today, isn't it?|今日[きょう] は 暑[あつ]い です ね
+It's gotten cold, hasn't it?|寒[さむ]く なりました ね
+Do you come here often?|ここ に は よく 来[き]ます か
+What are you doing this weekend?|週末[しゅうまつ] は 何[なに] を します か
+How was your weekend?|週末[しゅうまつ] は どう でした か
+Are you busy these days?|最近[さいきん]、 忙[いそが]しい です か
+Is it always this crowded?|いつも こんな に 混[こ]んで います か
+It looks like rain.|雨[あめ] が 降[ふ]りそう です ね
+This is a lovely place, isn't it?|ここ は すてき な 所[ところ] です ね
+That's interesting.|おもしろい です ね
+
+What are your hobbies?|趣味[しゅみ] は 何[なん] です か
+What kind of music do you like?|どんな 音楽[おんがく] が 好[す]き です か
+Do you like movies?|映画[えいが] は 好[す]き です か
+I like hiking.|ハイキング が 好[す]き です
+Do you play any sports?|何[なに]か スポーツ を します か
+Have you read this book?|この 本[ほん] を 読[よ]んだ こと が あります か
+What are you into these days?|はまって いる もの は あります か|Casual and friendly.
+I take photos on my days off.|休[やす]み の 日[ひ] に 写真[しゃしん] を 撮[と]ります
+Could you teach me?|教[おし]えて もらえます か
+Who is your favorite singer?|好[す]き な 歌手[かしゅ] は 誰[だれ] です か
+
+What's your favorite food?|好[す]き な 食[た]べ物[もの] は 何[なん] です か
+Do you know a good ramen shop?|おいしい ラーメン屋[や] を 知[し]って います か
+What's the local specialty?|この 辺[へん] の 名物[めいぶつ] は 何[なん] です か
+Is this spicy?|これ は 辛[から]い です か
+How do you eat this?|これ は どう やって 食[た]べます か
+I love sushi.|お寿司[すし] が 大好[だいす]き です
+Do you cook at home?|家[いえ] で 料理[りょうり] を します か
+I'd like to try eating it.|食[た]べて みたい です
+Do you drink alcohol?|お酒[さけ] は 飲[の]みます か
+Cheers!|乾杯[かんぱい]
+
+What do you do for work?|お仕事[しごと] は 何[なに] を されて います か
+I'm a teacher.|私[わたし] は 教師[きょうし] です
+I work from home.|在宅[ざいたく] で 働[はたら]いて います
+Are you a student?|学生[がくせい]さん です か
+What are you studying?|何[なに] を 勉強[べんきょう] して います か
+How long have you worked there?|そこ で どのくらい 働[はたら]いて います か
+Is your job fun?|仕事[しごと] は 楽[たの]しい です か
+Where is your office?|会社[かいしゃ] は どちら です か
+May I have your business card?|お名刺[めいし] を いただけます か|Take the card with both hands and read it before putting it away.
+I'm here on business.|仕事[しごと] で 来[き]ました
+
+Do you have any brothers or sisters?|ご兄弟[きょうだい] は います か
+I have one older sister.|姉[あね] が 一人[ひとり] います
+Do you have a pet?|ペット を 飼[か]って います か
+May I pet your dog?|犬[いぬ] を なでて も いい です か
+How old is your child?|お子[こ]さん は おいくつ です か
+Is this a photo of your family?|ご家族[かぞく] の 写真[しゃしん] です か
+I live with my partner.|パートナー と 住[す]んで います
+My family lives in Canada.|家族[かぞく] は カナダ に 住[す]んで います
+What is your hometown like?|ご出身[しゅっしん] は どんな 所[ところ] です か
+Is your home near here?|お家[うち] は この 近[ちか]く です か
+
+Are you free tomorrow?|明日[あした] は 空[あ]いて います か
+Would you like to go together?|一緒[いっしょ] に 行[い]きません か
+What time shall we meet?|何時[なんじ] に 会[あ]いましょう か
+Where shall we meet?|どこ で 会[あ]いましょう か
+Would you like to get a coffee?|コーヒー でも 飲[の]みません か
+Shall we exchange contact details?|連絡先[れんらくさき] を 交換[こうかん] しません か
+Do you use LINE?|ライン を やって います か|LINE is Japan's most common messaging app.
+I'll message you later.|後[あと] で 連絡[れんらく] します
+Sorry, I'll be a little late.|すみません、 少[すこ]し 遅[おく]れます
+How about next week?|来週[らいしゅう] は どう です か
+
+Could you take a photo for me?|写真[しゃしん] を 撮[と]って もらえます か
+May I take a photo here?|ここ で 写真[しゃしん] を 撮[と]って も いい です か
+Could you help me?|手伝[てつだ]って もらえます か
+May I sit here?|ここ に 座[すわ]って も いい です か
+May I borrow a pen?|ペン を 借[か]りて も いい です か
+Could you wait a moment?|ちょっと 待[ま]って もらえます か
+Could you show me?|見[み]せて もらえます か
+May I come in?|入[はい]って も いい です か
+Could you watch my bags?|荷物[にもつ] を 見[み]て いて もらえます か
+Could you open the window?|窓[まど] を 開[あ]けて もらえます か
+
+Please help me!|助[たす]けて ください
+Please call an ambulance.|救急車[きゅうきゅうしゃ] を 呼[よ]んで ください|In Japan, dial 119 for an ambulance or fire.
+Where is the hospital?|病院[びょういん] は どこ です か
+I don't feel well.|気分[きぶん] が 悪[わる]い です
+I have a headache.|頭[あたま] が 痛[いた]い です
+I have a fever.|熱[ねつ] が あります
+Do you have cold medicine?|風邪薬[かぜぐすり] は あります か
+Is there a doctor who speaks English?|英語[えいご] が 話[はな]せる お医者[いしゃ]さん は います か
+I lost my wallet.|財布[さいふ] を なくしました
+Please call the police.|警察[けいさつ] を 呼[よ]んで ください|In Japan, dial 110 for the police.
+
+Where can I charge my phone?|どこ で 携帯[けいたい] を 充電[じゅうでん] できます か
+Is there free Wi-Fi?|無料[むりょう] の Wi-Fi[ワイファイ] は あります か
+Is there an ATM nearby?|近[ちか]く に ATM[エーティーエム] は あります か
+Can I exchange money here?|ここ で 両替[りょうがえ] できます か
+Where can I buy a SIM card?|SIM[シム]カード は どこ で 買[か]えます か
+Can I pay in cash?|現金[げんきん] で 払[はら]えます か
+I'd like to send this to America.|これ を アメリカ に 送[おく]りたい です
+How do I use this?|これ は どう やって 使[つか]います か
+May I leave this here?|これ を ここ に 置[お]いて も いい です か
+It's broken.|壊[こわ]れて います
+
+I just moved here.|最近[さいきん] 引越[ひっこ]して きました
+I live next door.|隣[となり] に 住[す]んで います
+When is garbage day?|ゴミ の 日[ひ] は いつ です か
+Where do I throw this away?|これ は どこ に 捨[す]てます か
+Is there a good supermarket nearby?|近[ちか]く に いい スーパー は あります か
+What time does the shop open?|お店[みせ] は 何時[なんじ] から です か
+Are you open tomorrow?|明日[あした] は 開[あ]いて います か
+Here, this is for you if you'd like it.|これ、 よかったら どうぞ|A relaxed way to hand over a small gift.
+Is there a festival today?|今日[きょう] は お祭[まつ]り が あります か
+Thank you for the other day.|先日[せんじつ] は ありがとう ございました
+
+Which place do you recommend?|おすすめ の 場所[ばしょ] は どこ です か
+Have you ever been to Kyoto?|京都[きょうと] に 行[い]った こと が あります か
+I want to go to a hot spring.|温泉[おんせん] に 行[い]きたい です
+When do the cherry blossoms bloom?|桜[さくら] は いつ 咲[さ]きます か
+When was this temple built?|この お寺[てら] は いつ 建[た]てられました か
+Do I take my shoes off here?|ここ で 靴[くつ] を 脱[ぬ]ぎます か
+How much is admission?|入場料[にゅうじょうりょう] は いくら です か
+Is there a tour in English?|英語[えいご] の ツアー は あります か
+I'm interested in Japanese culture.|日本[にほん] の 文化[ぶんか] に 興味[きょうみ] が あります
+It's beautiful, isn't it?|きれい です ね
+
+What do you think?|どう 思[おも]います か
+Why did you choose this job?|どうして この 仕事[しごと] を 選[えら]んだ んです か
+Please tell me more about it.|もっと 詳[くわ]しく 教[おし]えて ください
+I think so too.|私[わたし] も そう 思[おも]います
+Have you ever lived abroad?|海外[かいがい] に 住[す]んだ こと が あります か
+What is your dream?|夢[ゆめ] は 何[なん] です か
+I had a great time today.|今日[きょう] は とても 楽[たの]しかった です
+Let's talk again.|また 話[はな]しましょう
+Take good care of yourself.|お体[からだ] に 気[き] を つけて ください
+Please come and visit my country too.|ぜひ 私[わたし] の 国[くに] に も 来[き]て ください
+`;
+
+const HEAR=`
+Welcome!|いらっしゃいませ|Shop staff say this to everyone. A nod is enough of a reply.
+It's been a while, hasn't it?|お久[ひさ]しぶり です ね
+How have you been?|お元気[げんき] でした か
+The pleasure is mine.|こちら こそ|A reply to thanks or to "nice to meet you".
+You're welcome.|どういたしまして
+Go ahead, please.|どうぞ
+Are you okay?|大丈夫[だいじょうぶ] です か
+Good work today.|お疲[つか]れ様[さま] です|An all-purpose greeting between coworkers.
+Good night.|おやすみなさい
+Take care.|気[き] を つけて
+
+Where did you come from?|どこ から 来[き]ました か
+Is this your first time in Japan?|日本[にほん] は 初[はじ]めて です か
+How long will you be in Japan?|どのくらい 日本[にほん] に います か
+Why did you come to Japan?|どうして 日本[にほん] に 来[き]た んです か
+Your Japanese is very good.|日本語[にほんご] が お上手[じょうず] です ね|A modest reply is "mada mada desu", meaning "not yet".
+How old are you?|おいくつ です か
+Are you here on a trip?|ご旅行[りょこう] です か
+Are you on your own?|お一人[ひとり] です か
+What should I call you?|何[なん] と 呼[よ]べば いい です か
+How do you like Japan?|日本[にほん] は どう です か
+
+Do you understand Japanese?|日本語[にほんご] は わかります か
+Can you read kanji?|漢字[かんじ] は 読[よ]めます か
+How long have you studied Japanese?|どのくらい 日本語[にほんご] を 勉強[べんきょう] して います か
+Where did you learn Japanese?|どこ で 日本語[にほんご] を 覚[おぼ]えた んです か
+Sorry, I can't speak English.|すみません、 英語[えいご] は 話[はな]せません
+Did you understand?|わかりました か
+Is Japanese difficult?|日本語[にほんご] は 難[むずか]しい です か
+Shall I speak in English?|英語[えいご] で 話[はな]しましょう か
+That's exactly right.|その 通[とお]り です
+What did you just say?|今[いま]、 何[なん] て 言[い]いました か
+
+Would you like a bag?|袋[ふくろ] は ご利用[りよう] です か|Shops charge a few yen for plastic bags.
+Do you have a point card?|ポイントカード は お持[も]ち です か|You'll hear this at almost every register.
+Shall I heat up your bento?|お弁当[べんとう] は 温[あたた]めます か
+Do you need a receipt?|レシート は いります か
+Shall I include chopsticks?|お箸[はし] は お付[つ]け します か
+Are you looking for something?|何[なに]か お探[さが]し です か
+How would you like to pay?|お支払[しはら]い は どう されます か
+That comes to 1,000 yen.|千円[せんえん] に なります
+It's sold out.|売[う]り切[き]れ です
+Next customer, please.|次[つぎ] の 方[かた]、 どうぞ
+
+How many people?|何名様[なんめいさま] です か
+Do you have a reservation?|ご予約[よやく] は されて います か
+This way, please.|こちら へ どうぞ
+Are you ready to order?|ご注文[ちゅうもん] は お決[き]まり です か
+Would you like something to drink?|お飲[の]み物[もの] は いかが です か
+Is a non-smoking seat all right?|禁煙席[きんえんせき] で よろしい です か
+Will that be all?|以上[いじょう] で よろしい です か
+Thank you for waiting.|お待[ま]たせ しました
+Is there anything you can't eat?|食[た]べられない もの は あります か
+We're full at the moment.|ただいま 満席[まんせき] です
+
+Go straight, please.|まっすぐ 行[い]って ください
+Turn right at the next corner.|次[つぎ] の 角[かど] を 右[みぎ] に 曲[ま]がって ください
+It's on the left side.|左側[ひだりがわ] に あります
+It's about five minutes on foot.|歩[ある]いて 五分[ごふん] ぐらい です
+Where do you want to go?|どこ に 行[い]きたい んです か
+Are you lost?|道[みち] に 迷[まよ]いました か
+It's across from the bank.|銀行[ぎんこう] の 向[む]かい です
+I'll show you the way.|案内[あんない] します よ
+Taking the bus is better.|バス の 方[ほう] が いい です よ
+It's on the opposite side.|反対側[はんたいがわ] です
+
+The next stop is Shinjuku.|次[つぎ] は 新宿[しんじゅく] です|This app is named after the first word: tsugi means next.
+The train will arrive shortly.|まもなく 電車[でんしゃ] が まいります
+Please change trains at Shibuya.|渋谷[しぶや] で 乗[の]り換[か]えて ください
+The doors are closing.|ドア が 閉[し]まります
+This is the last stop.|ここ が 終点[しゅうてん] です
+The train is delayed.|電車[でんしゃ] が 遅[おく]れて います
+Where to?|どちら まで です か|A taxi driver's first question.
+Please, have a seat.|どうぞ、 座[すわ]って ください
+Please take the express.|急行[きゅうこう] に 乗[の]って ください
+This train doesn't stop there.|この 電車[でんしゃ] は そこ に 止[と]まりません
+
+May I have your name, please?|お名前[なまえ] を お願[ねが]い します
+Your passport, please.|パスポート を お願[ねが]い します
+Please sign here.|こちら に サイン を お願[ねが]い します
+Your room is on the fifth floor.|お部屋[へや] は 五階[ごかい] です
+Breakfast starts at seven.|朝食[ちょうしょく] は 七時[しちじ] から です
+Here is your key.|こちら が 鍵[かぎ] です
+How many nights are you staying?|何泊[なんぱく] されます か
+Please take off your shoes here.|こちら で 靴[くつ] を お脱[ぬ]ぎ ください
+Shall I carry your bags?|お荷物[にもつ] を お持[も]ち しましょう か
+Please take your time and enjoy.|ごゆっくり どうぞ
+
+It's cold today, isn't it?|今日[きょう] は 寒[さむ]い です ね
+Have you gotten used to life in Japan?|日本[にほん] の 生活[せいかつ] に 慣[な]れました か
+What did you do yesterday?|昨日[きのう] は 何[なに] を しました か
+Where did you go?|どこ に 行[い]きました か
+Oh, is that right?|そう なんです か|A listening noise more than a question. Expect it often.
+That's amazing!|すごい です ね
+That must be hard.|大変[たいへん] です ね
+Do you have an umbrella?|傘[かさ] は 持[も]って います か
+Is it hot in your country too?|お国[くに] も 暑[あつ]い です か
+I'm envious!|うらやましい です
+
+What do you do on your days off?|休[やす]み の 日[ひ] は 何[なに] を します か
+Do you like anime?|アニメ は 好[す]き です か
+Can you play an instrument?|楽器[がっき] は 弾[ひ]けます か
+Do you go to karaoke?|カラオケ は 行[い]きます か
+Which team do you support?|どこ の チーム を 応援[おうえん] して います か
+How did you get interested in Japan?|どうして 日本[にほん] に 興味[きょうみ] を 持[も]った んです か
+Have you seen this movie?|この 映画[えいが] は 見[み]ました か
+Are you good at cooking?|料理[りょうり] は 得意[とくい] です か
+I like it too.|私[わたし] も 好[す]き です
+Do you want to give it a try?|やって みます か
+
+Can you eat raw fish?|生[なま] の 魚[さかな] は 食[た]べられます か
+Can you use chopsticks?|お箸[はし] は 使[つか]えます か
+Which Japanese food do you like?|日本[にほん] の 食[た]べ物[もの] で 何[なに] が 好[す]き です か
+Is it to your taste?|お口[くち] に 合[あ]います か
+Would you like seconds?|おかわり は いかが です か
+Have you ever tried natto?|納豆[なっとう] を 食[た]べた こと が あります か
+Do you drink sake?|日本酒[にほんしゅ] は 飲[の]みます か
+Please eat as much as you like.|たくさん 食[た]べて ください ね
+It's hot, so please be careful.|熱[あつ]い ので 気[き] を つけて ください
+Today it's my treat.|今日[きょう] は 私[わたし] が ごちそう します|Reply with "gochisōsama desu" after the meal.
+
+What kind of work do you do?|どんな お仕事[しごと] を して います か
+Where do you work?|どこ で 働[はたら]いて います か
+Are you working in Japan?|日本[にほん] で 働[はたら]いて いる んです か
+What did you study at university?|大学[だいがく] で 何[なに] を 勉強[べんきょう] しました か
+Have you finished work?|仕事[しごと] は 終[お]わりました か
+Excuse me for leaving before you.|お先[さき] に 失礼[しつれい] します|Said when leaving the office while others are still working.
+There's a meeting tomorrow.|明日[あした]、 会議[かいぎ] が あります
+Could I ask you to do this?|これ を お願[ねが]い できます か
+Thank you in advance.|よろしく お願[ねが]い します
+What time does work start?|仕事[しごと] は 何時[なんじ] から です か
+
+Are you married?|結婚[けっこん] して います か
+Do you have children?|お子[こ]さん は います か
+How many people are in your family?|何人[なんにん] 家族[かぞく] です か
+Where does your family live?|ご家族[かぞく] は どこ に 住[す]んで います か
+Are you seeing anyone?|付[つ]き合[あ]って いる 人[ひと] は います か
+Do you live alone?|一人暮[ひとりぐ]らし です か
+Do you want to see your family?|家族[かぞく] に 会[あ]いたい です か
+What is your dog's name?|ワンちゃん の 名前[なまえ] は 何[なん] です か|"Wan" is the sound a dog makes in Japanese.
+Do you go back to your country often?|よく 国[くに] に 帰[かえ]ります か
+Come over to our place sometime.|今度[こんど] うち に 遊[あそ]び に 来[き]て ください
+
+Are you free this weekend?|今週末[こんしゅうまつ] は 暇[ひま] です か
+Would you like to have a meal together?|一緒[いっしょ] に ご飯[はん] を 食[た]べません か
+When is good for you?|いつ が いい です か
+Let's meet in front of the station.|駅[えき] の 前[まえ] で 会[あ]いましょう
+Please tell me your phone number.|電話番号[でんわばんごう] を 教[おし]えて ください
+That day is a little difficult.|その 日[ひ] は ちょっと 難[むずか]しい です|Usually a polite no.
+I'll be in touch again.|また 連絡[れんらく] します ね
+I'm looking forward to it.|楽[たの]しみ に して います
+I'm almost there.|もう すぐ 着[つ]きます
+Something came up suddenly.|急[きゅう] に 用事[ようじ] が できました
+
+Shall I help you?|お手伝[てつだ]い しましょう か
+Shall I take your photo?|写真[しゃしん] を 撮[と]りましょう か
+Would you mind taking our photo?|写真[しゃしん] を 撮[と]って いただけます か
+Please wait a moment.|少々[しょうしょう] お待[ま]ち ください
+You dropped this.|これ、 落[お]としました よ
+Is anyone sitting here?|ここ、 誰[だれ]か 座[すわ]って います か
+May I ask you something?|ちょっと 聞[き]いて も いい です か
+Please don't worry about it.|気[き] に しないで ください
+Photography isn't allowed here.|こちら は 撮影[さつえい] 禁止[きんし] です
+It's no problem at all.|全然[ぜんぜん] 大丈夫[だいじょうぶ] です よ
+
+What's wrong?|どう しました か
+Where does it hurt?|どこ が 痛[いた]い です か
+Since when?|いつ から です か
+Do you have any allergies?|アレルギー は あります か
+Do you have insurance?|保険[ほけん] に 入[はい]って います か
+Shall I call an ambulance?|救急車[きゅうきゅうしゃ] を 呼[よ]びましょう か
+Please take this medicine after meals.|この 薬[くすり] は 食後[しょくご] に 飲[の]んで ください
+Please fill in this form.|この 用紙[ようし] に 記入[きにゅう] して ください
+Get well soon.|お大事[だいじ] に
+Please evacuate.|避難[ひなん] して ください|An instruction to leave now, for example after an earthquake or tsunami warning.
+
+We only accept cash.|お支払[しはら]い は 現金[げんきん] のみ です
+You can't use this card.|この カード は 使[つか]えません
+Please insert your card.|カード を 入[い]れて ください
+Please enter your PIN.|暗証番号[あんしょうばんごう] を 入力[にゅうりょく] して ください
+Please write your address.|ご住所[じゅうしょ] を 書[か]いて ください
+Do you have ID with you?|身分証明書[みぶんしょうめいしょ] は お持[も]ち です か
+Please tap here.|ここ に タッチ して ください
+Please take a number and wait.|番号札[ばんごうふだ] を 取[と]って お待[ま]ち ください
+What's inside?|中身[なかみ] は 何[なん] です か|The post office asks this when you send a parcel.
+When would you like it delivered?|配達[はいたつ] は いつ が よろしい です か
+
+Did you just move here?|最近[さいきん] 引越[ひっこ]して きた んです か
+Where do you live?|どこ に 住[す]んで います か
+Garbage day is Tuesday.|ゴミ の 日[ひ] は 火曜日[かようび] です
+Please separate your garbage.|ゴミ を 分[わ]けて ください
+Could you be a little quieter?|もう 少[すこ]し 静[しず]か に して もらえます か
+It's just a small gift.|つまらない もの です が|A traditional, modest line said when handing over a present.
+We're closed today.|本日[ほんじつ] は お休[やす]み です
+If you need anything, let me know.|困[こま]ったら 言[い]って ください ね
+Are you on your way out?|お出[で]かけ です か|A friendly greeting. Nobody expects details.
+There's a delivery for you.|お届[とど]け物[もの] です
+
+Where have you been so far?|今[いま] まで どこ に 行[い]きました か
+Where are you going next?|次[つぎ] は どこ に 行[い]きます か
+Did you go to Mount Fuji?|富士山[ふじさん] に 行[い]きました か
+Have you ever been in a hot spring?|温泉[おんせん] に 入[はい]った こと が あります か
+Please don't go in here.|ここ に 入[はい]らないで ください
+You should definitely go.|ぜひ 行[い]って みて ください
+Did you buy any souvenirs?|お土産[みやげ] は 買[か]いました か
+The autumn leaves are beautiful now.|今[いま]、 紅葉[こうよう] が きれい です よ
+Please wash your hands here.|ここ で 手[て] を 洗[あら]って ください|You'll be shown this at the entrance to a shrine.
+Which place did you like best?|どこ が 一番[いちばん] よかった です か
+
+What surprised you in Japan?|日本[にほん] で 何[なに] に 驚[おどろ]きました か
+What's different from your country?|お国[くに] と 何[なに] が 違[ちが]います か
+Do you want to live in Japan?|日本[にほん] に 住[す]みたい です か
+Why do you think so?|どうして そう 思[おも]います か
+I understand how you feel.|気持[きも]ち は わかります
+I've never thought about it.|考[かんが]えた こと が ありません
+When are you going home?|いつ 帰[かえ]ります か
+Please come to Japan again.|また 日本[にほん] に 来[き]て ください ね
+I'll miss you.|寂[さび]しく なります
+It was fun talking with you.|お話[はなし] できて 楽[たの]しかった です
+`;
+
+/* ---------- Kana and romaji ---------- */
+const RO={};
+"あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をo んn がga ぎgi ぐgu げge ごgo ざza じji ずzu ぜze ぞzo だda ぢji づzu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo ゃya ゅyu ょyo ぁa ぃi ぅu ぇe ぉo 、,".split(" ").forEach(x=>RO[x[0]]=x.slice(1));
+const hira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const long=o=>o.replace(/[aiueo]$/,v=>"āīūēō"["aiueo".indexOf(v)]);
+function roma(s){
+  s=hira(s);let o="",dbl=false;
+  for(let i=0;i<s.length;i++){
+    const c=s[i],n=s[i+1];let r;
+    if(c==="っ"){dbl=true;continue}
+    if(c==="ー"||(c==="う"&&/[uo]$/.test(o))||(c==="お"&&/o$/.test(o))){o=long(o);continue}
+    if(n&&"ゃゅょ".includes(n)){const b=RO[c].slice(0,-1);r=b+(/(sh|ch|j)$/.test(b)?"":"y")+"auo"["ゃゅょ".indexOf(n)];i++}
+    else if(n&&"ぁぃぅぇぉ".includes(n)){r=(RO[c].slice(0,-1)||"w")+"aiueo"["ぁぃぅぇぉ".indexOf(n)];i++}
+    else r=RO[c]||c;
+    if(dbl){r=(r.startsWith("ch")?"t":r[0])+r;dbl=false}
+    if(c==="ん"&&n&&/^[aiueoy]/.test(RO[n]||""))r="n'";
+    o+=r;
+  }
+  return o;
+}
+/* Collapses every long vowel to ー so spelling differences don't count as mistakes. Length is unchanged. */
+function soft(s){
+  let v="",o="";
+  for(let c of s){
+    c={"を":"お","づ":"ず","ぢ":"じ"}[c]||c;
+    if(c==="ー"||({a:"あ",i:"い",u:"う",e:"いえ",o:"うお"}[v]||"").includes(c)){o+="ー";continue}
+    o+=c;const r=RO[c]||"";v=/[aiueo]$/.test(r)?r.slice(-1):"";
+  }
+  return o;
+}
+const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+const KJ=/[\u4e00-\u9faf々]/;
+const RX=/([一-龯々A-Za-z-]+)\[([ぁ-ゖァ-ヶー]+)\]|([^\[\]]+?)(?=[一-龯々A-Za-z-]+\[|$)/g;
+const WA={"は":"wa","へ":"e","を":"o","こんにちは":"konnichiwa","こんばんは":"konbanwa"};
+/* Kanji a speech engine might misread: send the kana instead. */
+const SPELL=new Set(["辛","後","空","開","明日","昨日","角","方","紅葉","家","他","七時","止"]);
+
+function parse(src){
+  return src.split("\n").filter(l=>l.includes("|")).map(l=>{
+    const [en,m,note]=l.split("|");
+    const tk=m.trim().split(" ").map(w=>{
+      const sg=[...w.matchAll(RX)].map(x=>x[1]?[x[1],x[2]]:[x[3],""]);
+      const kana=hira(sg.map(s=>s[1]||s[0]).join("")).replace(/、/g,"");
+      return{sg,kana,ro:WA[kana]||sg.map(s=>roma(s[1]||s[0])).join("")};
+    });
+    const segs=tk.flatMap(t=>t.sg);
+    return{en,note,tk,
+      ro:tk.map(t=>t.ro).join(" "),
+      tts:segs.map(s=>s[1]&&SPELL.has(s[0])?s[1]:s[0]).join(""),
+      soft:[...soft(tk.map(t=>t.kana).join(""))],
+      own:tk.flatMap((t,n)=>Array(t.kana.length).fill(n)),
+      dict:segs.filter(s=>s[1]).map(s=>[norm(s[0]),hira(s[1])]).sort((a,b)=>b[0].length-a[0].length)};
+  });
+}
+const P={s:parse(SAY),h:parse(HEAR)};
+console.assert(P.s.length===200&&P.h.length===200,"Expected 200 phrases in each list",P.s.length,P.h.length);
+
+const DICT=(()=>{
+  const m=new Map();
+  [...P.s,...P.h].forEach(p=>p.dict.forEach(([k,r])=>{if(!m.has(k))m.set(k,r)}));
+  "下さい:ください 頂:いただ 出来:でき 分か:わか 解:わか 良かった:よかった 良い:いい 良:よ 事:こと 物:もの 何処:どこ 有難う:ありがとう 有り難う:ありがとう 宜しく:よろしく 致:いた 停:と 泊:と 面白:おもしろ 美味し:おいし 綺麗:きれい 奇麗:きれい 撫:な 参:まい 間もなく:まもなく 馳走:ちそう 羨:うらや 引っ越:ひっこ 素敵:すてき 是非:ぜひ 沢山:たくさん 無く:なく 失く:なく 又:また 御:お 初めまして:はじめまして 始めまして:はじめまして 始め:はじめ 済みません:すみません 真っ直ぐ:まっすぐ 真っすぐ:まっすぐ 直ぐ:すぐ 勧め:すすめ 薦め:すすめ 言:い 貰:もら 居:い 有り:あり 要:い 掛か:かか 詰まらない:つまらない 暖:あたた 観:み 診:み 聴:き 訊:き 円:えん 時:とき 人:ひと 一:いち 二:に 三:さん 四:よん 五:ご 六:ろく 七:なな 八:はち 九:きゅう 十:じゅう 千:せん line:らいん alex:あれっくす"
+    .split(" ").forEach(x=>{const[k,r]=x.split(":");if(!m.has(k))m.set(k,r)});
+  return[...m].sort((a,b)=>b[0].length-a[0].length);
+})();
+
+/* ---------- Scoring what the phone heard ---------- */
+const PASS=.8;
+function toKana(t,p){
+  t=norm(t).replace(/1000/g,"千").replace(/[0-9]/g,d=>"〇一二三四五六七八九"[d]);
+  for(const[k,r]of p.dict)t=t.split(k).join(r);
+  for(const[k,r]of DICT)t=t.split(k).join(r);
+  return soft(hira(t));
+}
+function cost(a,b){
+  if(a===b)return 0;
+  const x=RO[a],y=RO[b];
+  return x&&y&&(x.slice(-1)===y.slice(-1)||(x.length>1&&x.slice(0,-1)===y.slice(0,-1)))?.5:1;
+}
+function align(T,H){
+  const n=T.length,m=H.length,D=[],B=[];
+  for(let i=0;i<=n;i++){
+    D.push([]);B.push([]);
+    for(let j=0;j<=m;j++){
+      if(!i&&!j){D[0][0]=0;B[0][0]=null;continue}
+      let c=1e9,b=null;
+      const go=(v,s)=>{if(v<c){c=v;b=s}};
+      if(i&&j){
+        if(KJ.test(H[j-1]))for(let k=1;k<=3&&k<=i;k++)go(D[i-k][j-1]+.3+.35*k,[k,1]);
+        else go(D[i-1][j-1]+cost(T[i-1],H[j-1]),[1,1]);
+      }
+      if(i)go(D[i-1][j]+1,[1,0]);
+      if(j)go(D[i][j-1]+.6,[0,1]);
+      D[i][j]=c;B[i][j]=b;
+    }
+  }
+  const got=Array(n).fill(null);
+  let i=n,j=m;
+  while(i||j){const[a,b]=B[i][j];if(a&&b)for(let k=0;k<a;k++)got[i-1-k]=H[j-1];i-=a;j-=b}
+  return{score:Math.max(0,1-D[n][m]/n),got};
+}
+function grade(p,alts){
+  let best=null;
+  for(const heard of new Set(alts.filter(Boolean))){
+    const a=align(p.soft,[...toKana(heard,p)]);
+    if(!best||a.score>best.score)best={...a,heard};
+  }
+  best.tok=p.tk.map((_,n)=>{
+    let s="ok";
+    p.own.forEach((o,i)=>{const g=best.got[i];if(o===n&&g!==p.soft[i])s=g&&KJ.test(g)&&s!=="no"?"mid":"no"});
+    return s;
+  });
+  return best;
+}
+const VOW={a:"Open your mouth for “ah”, as in father.",i:"Say “ee”, as in see, but shorter.",u:"Say “oo” with relaxed lips, not rounded ones.",e:"Say “e” as in bed, and don't let it slide into “ay”.",o:"Say a short “oh” and stop before it slides into “oo”."};
+const CON={r:"Tap your tongue once behind your teeth. It sits between an English r, l and d.",ts:"Release a t straight into an s, like the end of “cats”.",f:"Blow softly between both lips, without using your teeth.",sh:"Keep your lips relaxed and the sound light.",ch:"Keep it light, with your tongue close to your teeth.",j:"Voice it from the start, like the j in jeep.",g:"Voice it from the start: g, not k.",z:"Voice it from the start: z, not s.",d:"Voice it from the start: d, not t.",b:"Voice it from the start: b, not p.",k:"Keep it crisp, with less breath than in English.",t:"Touch your tongue to your teeth, with less breath than in English.",p:"Use less breath than in English.",h:"Let a little air out before the vowel.",y:"Glide straight into the vowel.",w:"Keep your lips loose and barely rounded.",n:"Press your tongue behind your teeth.",m:"Close your lips fully.",s:"Keep it a clean s, with no buzz."};
+function fix(p,r){
+  const out=[];
+  p.tk.forEach((t,n)=>{
+    const ix=p.own.map((o,i)=>o===n?i:-1).filter(i=>i>=0),bad=ix.filter(i=>r.got[i]!==p.soft[i]);
+    if(!bad.length)return;
+    const i=bad[0],T=p.soft[i],G=r.got[i],a=RO[T]||"",b=RO[G]||"";
+    let m;
+    if(G&&KJ.test(G))m=`was written as ${G}. If that isn't the word you meant, listen and repeat it.`;
+    else if(bad.length===ix.length&&bad.every(k=>!r.got[k]))m=ix.length<2?"is short, but it went missing. Give it its own beat.":"didn't come through. Say it on its own, then put it back in the phrase.";
+    else if(T==="ー")m="has a long vowel. Hold it for two full beats.";
+    else if(T==="っ")m="has a small っ. Stop your breath for one beat before the next sound.";
+    else if(T==="ん")m="has an n that takes a beat of its own. Don't rush past it.";
+    else if(!b)m=`lost its “${a}”. Give every beat the same length.`;
+    else m=`sounded like “${b}” where it needs “${a}”. `+(a.slice(0,-1)!==b.slice(0,-1)?(CON[a.slice(0,-1)]||VOW[a.slice(-1)]):VOW[a.slice(-1)]);
+    out.push({n,m,w:bad.length});
+  });
+  return out.sort((x,y)=>y.w-x.w).slice(0,3);
+}
+function hints(p){
+  const h=[],find=f=>p.tk.find(f);let t;
+  if(t=find(t=>/っ/.test(t.kana)))h.push(`Stop for one beat before the doubled sound in “${t.ro}”.`);
+  if(t=find(t=>/[āīūēō]/.test(t.ro)))h.push(`Hold the long vowel in “${t.ro}” for two beats.`);
+  if(t=find(t=>/[らりるれろ]/.test(t.kana)))h.push(`Tap the r in “${t.ro}” lightly, close to a soft d.`);
+  if(t=find(t=>/つ/.test(t.kana)))h.push(`Say the “tsu” in “${t.ro}” like the end of “cats”.`);
+  if(t=find(t=>/(です|ます)$/.test(t.kana)))h.push(`The last u in “${t.ro}” almost disappears.`);
+  return h.slice(0,2);
+}
+
+/* ---------- Saved progress ---------- */
+const KEY="tsugi-v1";
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today=()=>ymd(new Date());
+const at=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const plus=(s,n)=>{const d=at(s);d.setDate(d.getDate()+n);return ymd(d)};
+const nice=s=>at(s).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+const base=()=>({set:0,start:today(),rep:0,days:[],best:{},quiz:{},t:{d:today(),ok:{}},last:null,next:null,rate:.95,voice:"",key:"",gv:"ja-JP-Neural2-B",ruby:true,roma:true,auto:true,skip:false});
+const canSave=(()=>{try{localStorage.setItem("tsugi-t","1");localStorage.removeItem("tsugi-t");return true}catch(e){return false}})();
+let S=base();
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+save();
+let vs=S.set;
+const ids=(c,set)=>Array.from({length:10},(_,k)=>set*10+k);
+const dayNo=()=>Math.max(1,Math.round((at(today())-at(S.start))/864e5)+1);
+const testOpen=()=>S.skip||S.rep>0||dayNo()>=7;
+const nextStart=()=>{const w=plus(S.start,7);return S.skip||w<=today()?today():w};
+function tick(){
+  if(S.t.d!==today())S.t={d:today(),ok:{}};
+  if(S.next&&(S.skip||today()>=S.next.on)){
+    S.set=S.next.set;S.rep=S.next.rep;S.start=today();S.next=null;S.last=null;S.days=[];vs=S.set;save();
+  }
+}
+function mark(c,i,v){
+  const id=c+i;
+  if(S.t.d!==today())S.t={d:today(),ok:{}};
+  S.best[id]=Math.max(S.best[id]||0,v);
+  S.t.ok[id]=Math.max(S.t.ok[id]||0,v);
+  if(Math.floor(i/10)===S.set&&!S.days.includes(today()))S.days.push(today());
+  save();
+}
+
+/* ---------- The voice ---------- */
+const SILENCE="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA";
+const player=new Audio(),clips=new Map();
+let voices=[],turn=0,primed=false,voiceErr="",keep=null;
+const rank=v=>{
+  const n=v.name.toLowerCase();let s=0;
+  if(/natural|neural|premium|enhanced/.test(n+v.voiceURI.toLowerCase()))s+=50;
+  if(/siri/.test(n))s+=45;
+  if(/google/.test(n))s+=30;
+  if(/nanami|keita|kyoko|o-ren|otoya|hattori/.test(n))s+=20;
+  if(/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/.test(n))s-=60;
+  return s;
+};
+function loadVoices(){
+  if(!("speechSynthesis"in window))return;
+  voices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a));
+}
+loadVoices();
+if("speechSynthesis"in window&&"onvoiceschanged"in speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;
+/* Phones only allow audio after a tap, so the first tap primes the player. */
+document.addEventListener("click",()=>{if(!primed&&S.key){primed=true;player.src=SILENCE;player.play().catch(()=>{})}},true);
+function hush(){turn++;player.pause();if("speechSynthesis"in window)speechSynthesis.cancel()}
+async function speak(text,slow){
+  const busy="speechSynthesis"in window&&speechSynthesis.speaking;
+  hush();const me=turn,rate=slow?.65:S.rate;
+  if(S.key){
+    try{
+      const k=S.gv+rate+text;let url=clips.get(k);
+      if(!url){
+        const res=await fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key="+encodeURIComponent(S.key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({input:{text},voice:{languageCode:"ja-JP",name:S.gv},audioConfig:{audioEncoding:"MP3",speakingRate:rate}})});
+        if(!res.ok)throw new Error(res.status===400||res.status===403?"Google didn't accept the key. Check that Text-to-Speech is switched on for it and that this site is allowed to use it.":"Google's voice service returned error "+res.status+".");
+        url="data:audio/mp3;base64,"+(await res.json()).audioContent;clips.set(k,url);
+      }
+      if(me!==turn)return;
+      player.src=url;await player.play();voiceErr="";return;
+    }catch(e){
+      if(me!==turn)return;
+      voiceErr=(e.message||"The Google voice failed.")+" Using the phone's voice for now.";
+    }
+  }
+  if(!("speechSynthesis"in window)){voiceErr="This browser has no built-in voice. Use Safari on iPhone or Chrome on Android.";return}
+  const u=keep=new SpeechSynthesisUtterance(text);
+  u.lang="ja-JP";u.rate=rate;
+  const chosen=voices.find(v=>v.voiceURI===S.voice);
+  if(chosen)u.voice=chosen;
+  else if(voices[0]&&rank(voices[0])>=0)u.voice=voices[0];
+  if(busy)setTimeout(()=>{if(me===turn)speechSynthesis.speak(u)},90);else speechSynthesis.speak(u);
+}
+
+/* ---------- The microphone ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let byEar=!SR,rec=null,tape=null,mine="";
+function listen(p,ui){
+  hush();
+  const r=new SR();let alts=[],err="",quiet=0,limit=0,over=false;
+  const end=()=>{
+    if(over)return;over=true;clearTimeout(quiet);clearTimeout(limit);
+    if(rec===r)rec=null;
+    try{r.abort()}catch(e){}
+    if(r.dead)return;
+    alts.some(Boolean)?ui.done(grade(p,alts)):ui.fail(err);
+  };
+  r.halt=()=>{try{r.stop()}catch(e){}setTimeout(end,1500)};
+  r.lang="ja-JP";r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
+  r.onresult=e=>{
+    const rs=Array.from(e.results),all=rs.map(x=>x[0].transcript).join("");
+    alts=rs.length===1?Array.from(rs[0]).map(a=>a.transcript):[all,...rs.map(x=>x[0].transcript)];
+    ui.live(all);clearTimeout(quiet);
+    quiet=setTimeout(r.halt,rs[rs.length-1].isFinal?200:1500);
+  };
+  r.onerror=e=>{err=e.error};
+  r.onend=end;
+  limit=setTimeout(r.halt,10000);
+  rec=r;
+  try{r.start();ui.live("")}catch(e){over=true;clearTimeout(limit);rec=null;ui.fail("start")}
+}
+async function record(ui){
+  hush();
+  if(!navigator.mediaDevices||!window.MediaRecorder){ui.self(false);return}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[],m=tape=new MediaRecorder(st);
+    m.ondataavailable=e=>parts.push(e.data);
+    m.onstop=()=>{
+      st.getTracks().forEach(t=>t.stop());if(tape===m)tape=null;
+      if(m.dead)return;
+      if(mine)URL.revokeObjectURL(mine);
+      mine=URL.createObjectURL(new Blob(parts,{type:m.mimeType}));ui.self(true);
+    };
+    m.start();ui.live("");
+    setTimeout(()=>{if(m.state==="recording")m.stop()},8000);
+  }catch(e){tape=null;ui.self(false)}
+}
+function stopAll(){
+  hush();
+  if(rec){rec.dead=true;try{rec.abort()}catch(e){}rec=null}
+  if(tape){tape.dead=true;try{tape.stop()}catch(e){}tape=null}
+}
+const WHY={
+  "not-allowed":"The microphone is blocked. Allow it for this page in your browser settings. On iPhone, also turn on Siri or Dictation.",
+  "service-not-allowed":"Speech recognition is switched off. On iPhone, turn on Siri or Dictation and open this page in Safari, not from the home screen.",
+  network:"Speech recognition needs an internet connection.",
+  "audio-capture":"No microphone was found.",
+  "language-not-supported":"This browser can't recognize Japanese. Use Safari on iPhone or Chrome on Android.",
+  start:"The microphone was still busy. Wait a second and tap again."
+};
+function talk(p,done){
+  const me=scr,guard=f=>(...a)=>{if(scr===me)f(...a)};
+  const lit=on=>{const m=$("#mic");if(m){m.classList.toggle("on",on);m.setAttribute("aria-label",on?"Stop listening":"Speak")}};
+  const put=h=>{const b=$("#fb");if(b)b.innerHTML=h};
+  me.cb=done;
+  const ui={
+    live:guard(t=>{lit(true);put(`<p class="v">Listening. Say it now.</p><p class="heard" lang="ja">${esc(t)}</p>`)}),
+    done:guard(r=>{lit(false);done(r)}),
+    fail:guard(e=>{lit(false);const w=WHY[e];put(`<p class="v mid">${w||"Nothing came through. Start speaking once the button turns red."}</p>`+(w&&e!=="start"?`<button class="sec" data-a="ear">Compare by ear instead</button>`:""))}),
+    self:guard(ok=>{lit(false);put(`<p class="v">${ok?"Compare your recording with the voice.":"Say it out loud, then play the voice and compare."}</p><p class="ro">${p.ro}</p><div class="two">${ok?`<button data-a="mine">Play mine</button>`:""}<button data-a="hear">Play the voice</button></div><div class="two"><button data-a="rate" data-v="1">Sounds the same</button><button data-a="rate" data-v="0">Needs work</button></div>`)})
+  };
+  byEar?record(ui):listen(p,ui);
+}
+
+/* ---------- Screens ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const svg=(d,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={
+  mic:svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',32),
+  spk:svg('<path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/>'),
+  back:svg('<path d="M15 5l-7 7 7 7"/>'),
+  ok:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  set:svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>')
+};
+const C={s:{t:"Phrases to say",d:"Openers and questions for starting a conversation",k:"say"},h:{t:"Phrases you'll hear",d:"What people are likely to say or ask you",k:"hear"}};
+const jp=p=>p.tk.map(t=>`<span class="w">${t.sg.map(s=>s[1]&&S.ruby?`<ruby>${s[0]}<rt>${s[1]}</rt></ruby>`:s[0]).join("")}</span>`).join("");
+const bar=(t,deep)=>`<header class="top">${deep?`<button class="ic" data-a="back" aria-label="Back">${I.back}</button>`:`<span class="ic logo" lang="ja" aria-hidden="true">次</span>`}<span class="tt" tabindex="-1">${t}</span>${deep?`<span class="ic"></span>`:`<button class="ic" data-a="settings" aria-label="Settings">${I.set}</button>`}</header>`;
+const tabs=()=>`<nav class="tabs">${[["learn","Learn"],["test","Test"]].map(([k,t])=>`<button data-a="tab" data-v="${k}" ${scr.n===k?'aria-current="page"':""}>${t}</button>`).join("")}</nav>`;
+const stops=(c,set,k=-1)=>`<ol class="stops" aria-hidden="true">${ids(c,set).map((i,n)=>`<li class="${(S.t.ok[c+i]||0)>=PASS?"done":""} ${n===k?"now":""}"><i></i></li>`).join("")}</ol>`;
+const week=()=>`<ol class="week" aria-label="This week">${[0,1,2,3,4,5,6].map(n=>{const d=plus(S.start,n);return`<li class="${S.days.includes(d)?"done":""} ${d===today()?"now":""}"><i></i>${n===6?"Test":at(d).toLocaleDateString("en-US",{weekday:"short"})}</li>`}).join("")}</ol>`;
+const missed=list=>list.length?`<h2>Work on these</h2><ol class="rows">${list.map(id=>{const p=P[id[0]][+id.slice(1)];return`<li><button data-a="say" data-v="${id}"><span class="rtx"><b>${p.en}</b><span>${p.ro}</span></span>${I.spk}</button></li>`}).join("")}</ol>`:"";
+function feedback(p,r){
+  if(r.self)return r.score>=PASS?`<p class="v good">Marked as matching.</p>`:`<p class="v mid">Marked for more work. Play it slowly, then try again.</p>`;
+  const clean=r.tok.every(t=>t==="ok");
+  const[k,m]=clean&&r.score>=.9?["good","Every word came through clearly."]
+    :clean?["mid","All the words were there, plus something extra. Compare it with what the phone heard."]
+    :r.score>=PASS?["good","Understood, with a little to polish."]
+    :r.score>=.55?["mid","Nearly there. Work on the marked words and try again."]
+    :["bad","That came through as something else. Play it slowly, then speak right along with the voice."];
+  const tips=r.score>=.4?fix(p,r):[];
+  return`<p class="v ${k}">${m}</p>
+  <div class="chips">${p.tk.map((t,n)=>`<button class="chip ${r.tok[n]}" data-a="word" data-v="${n}" aria-label="Hear ${t.ro}${r.tok[n]==="ok"?"":", needs work"}">${t.ro}</button>`).join("")}</div>
+  ${tips.length?`<ul class="tips">${tips.map(x=>`<li><button data-a="word" data-v="${x.n}" aria-label="Hear ${p.tk[x.n].ro}">${I.spk}</button><span><b>${p.tk[x.n].ro}</b> ${x.m}</span></li>`).join("")}</ul>`:""}
+  <p class="heard">The phone heard <span lang="ja">${esc(r.heard)}</span></p>`;
+}
+function choice(){
+  const on=nextStart(),n=(S.set+1)%20;
+  return`<h2>What would you like to do next?</h2>
+  <button class="pri" data-a="move" data-v="1">${S.set<19?`Move on to set ${n+1}: ${TH[n]}`:"Start again from set 1"}</button>
+  <button class="sec" data-a="move" data-v="0">Stay with set ${S.set+1} for another week</button>
+  <p class="fine">${on<=today()?"Your choice starts right away.":`Your choice starts on ${nice(on)}.`}</p>`;
+}
+
+const V={
+  learn(){
+    const cur=vs===S.set,d=dayNo();
+    return bar("Tsugi")+`<div class="body">
+    ${canSave?"":`<p class="note">This browser isn't saving your progress. Open the app from a web address in Safari or Chrome, outside private browsing.</p>`}
+    <section class="sign">
+      <div class="setrow">${S.set?`<button class="ic" data-a="set" data-v="-1" aria-label="Earlier set" ${vs?"":"disabled"}>${I.back}</button>`:""}<span class="badge" aria-label="Set ${vs+1} of 20">${vs+1}</span>${S.set?`<button class="ic flip" data-a="set" data-v="1" aria-label="Later set" ${cur?"disabled":""}>${I.back}</button>`:""}</div>
+      <h1>${TH[vs]}</h1>
+      <p class="sub">${cur?(d>7?"This week is complete. Take the test when you're ready.":`Day ${d} of 7${S.rep?", repeat week":""}`):"An earlier set, open for review"}</p>
+      ${cur?week():""}
+    </section>
+    ${["s","h"].map(c=>{const n=ids(c,vs).filter(i=>(S.t.ok[c+i]||0)>=PASS).length,q=S.quiz[c+vs];return`<button class="line ${C[c].k}" data-a="list" data-v="${c}"><span class="lt">${C[c].t}</span><span class="sub">${C[c].d}</span>${stops(c,vs)}<span class="fine">${n} of 10 said clearly today${q==null?"":`. Best quiz score: ${q} of 10`}</span></button>`}).join("")}
+    </div>`+tabs();
+  },
+  list(){
+    const{c,set}=scr;
+    return bar(C[c].t,1)+`<div class="body"><ol class="rows">${ids(c,set).map((i,k)=>{const p=P[c][i];return`<li><button data-a="card" data-v="${k}"><span class="badge">${k+1}</span><span class="rtx"><b>${p.en}</b><span>${p.ro}</span></span>${(S.best[c+i]||0)>=PASS?I.ok:""}</button></li>`}).join("")}</ol></div>
+    <div class="foot"><button class="pri" data-a="card" data-v="0">Practice all 10</button><button class="sec" data-a="quiz">Take the quiz</button></div>`;
+  },
+  card(){
+    const{c,set,k}=scr,p=now();
+    return bar(`${C[c].t}, ${k+1} of 10`,1)+`<div class="body">${stops(c,set,k)}
+    <section class="sign"><p class="en">${p.en}</p><div class="band"></div><p class="jp" lang="ja">${jp(p)}</p>${S.roma?`<p class="ro">${p.ro}</p>`:""}
+    <div class="two"><button data-a="hear">${I.spk}Listen</button><button data-a="slow">${I.spk}Slowly</button></div></section>
+    ${p.note?`<p class="note">${p.note}</p>`:""}
+    <ul class="hint">${hints(p).map(h=>`<li>${h}</li>`).join("")}</ul>
+    <div id="fb" aria-live="polite"><p class="v">Your turn. Tap the microphone and say it.</p></div></div>
+    <div class="edge"><button class="nav" data-a="step" data-v="-1" ${k?"":"disabled"}>Previous</button><button id="mic" class="mic" data-a="mic" aria-label="Speak">${I.mic}</button><button class="nav" data-a="step" data-v="1">${k<9?"Next":"Quiz"}</button></div>`;
+  },
+  quiz(){
+    const{c,q,k,pick}=scr;
+    if(k>=q.length)return bar("Quiz finished",1)+`<div class="body"><section class="sign"><p class="big">${scr.right} of ${q.length}</p><p class="sub">${scr.miss.length?"Tap a phrase below to hear it again.":"You matched every phrase."}</p></section>${missed(scr.miss)}</div>
+    <div class="foot"><button class="pri" data-a="other">Go to ${C[c==="s"?"h":"s"].t.toLowerCase()}</button><button class="sec" data-a="quiz">Retake the quiz</button></div>`;
+    const i=q[k],p=P[c][i],done=pick!=null;
+    if(!scr.opts)scr.opts=shuffle([i,...shuffle(q.filter(x=>x!==i)).slice(0,2)]);
+    return bar(`Quiz, ${k+1} of ${q.length}`,1)+`<div class="body"><p class="sub">Which one means this?</p><h1>${p.en}</h1>
+    <div class="opts">${scr.opts.map(o=>`<button class="opt ${done?(o===i?"yes":o===pick?"no":"dim"):""}" data-a="pick" data-v="${o}" ${done?"disabled":""}><span class="jp" lang="ja">${jp(P[c][o])}</span>${S.roma?`<span class="ro">${P[c][o].ro}</span>`:""}</button>`).join("")}</div>
+    <div aria-live="polite">${done?(pick===i?`<p class="v good">Correct.</p>`:`<p class="v bad">Not this time.</p><p>The one you chose means “${P[c][pick].en}”</p>`):""}</div></div>
+    <div class="foot">${done?`<button class="pri" data-a="qnext">${k<q.length-1?"Next question":"See your score"}</button>`:""}</div>`;
+  },
+  test(){
+    const L=S.last,N=S.next;let h;
+    if(N)h=`<section class="sign"><span class="badge">${N.set+1}</span><h1>${N.set===S.set?"Another week with this set":TH[N.set]}</h1><p class="sub">Starts on ${nice(N.on)}. Keep practicing until then.</p></section><button class="sec" data-a="undo">Change my choice</button><button class="sec" data-a="exam">Retake the test</button>`;
+    else if(L)h=`<section class="sign"><p class="big">${L.right} of 20</p><p class="sub">Your latest result for ${TH[S.set]}</p></section>${choice()}<button class="sec" data-a="exam">Retake the test</button>`;
+    else if(testOpen())h=`<section class="sign"><span class="badge">${S.set+1}</span><h1>${TH[S.set]}</h1><p>Your test is open. You'll see 20 phrases in English. Say each one in Japanese from memory.</p><p class="sub">You get two tries at each phrase.</p></section><button class="pri" data-a="exam">Start the test</button>`;
+    else h=`<section class="sign"><span class="badge">${S.set+1}</span><h1>Test opens ${nice(plus(S.start,6))}</h1><p class="sub">That's day 7 of this set. Practice both lists each day until then.</p>${week()}</section><button class="pri" data-a="tab" data-v="learn">Go and practice</button>`;
+    return bar("Test")+`<div class="body">${h}</div>`+tabs();
+  },
+  exam(){
+    const{q,k,show,r}=scr,[c]=q[k],p=now();
+    return bar(`Test, ${k+1} of ${q.length}`,1)+`<div class="body"><div class="bar"><i style="width:${k/q.length*100}%"></i></div>
+    <section class="sign"><p class="sub">${c==="s"?"You would say":"You would hear"}</p><p class="en">${p.en}</p><div class="band"></div>
+    ${show?`<p class="jp" lang="ja">${jp(p)}</p><p class="ro">${p.ro}</p><div class="two"><button data-a="hear">${I.spk}Listen</button><button data-a="slow">${I.spk}Slowly</button></div>`:`<p class="blank">Say it in Japanese from memory</p>`}</section>
+    <div id="fb" aria-live="polite">${show?(r?feedback(p,r):`<p class="v mid">Marked for more work.</p>`):r?`<p class="v mid">Not a match yet. You have one more try.</p><p class="heard">The phone heard <span lang="ja">${esc(r.heard)}</span></p>`:`<p class="v">Tap the microphone when you're ready.</p>`}</div></div>
+    <div class="edge">${show?`<button class="pri wide" data-a="xnext">${k<q.length-1?"Next phrase":"See your result"}</button>`:`<button class="nav" data-a="reveal">Show answer</button><button id="mic" class="mic" data-a="mic" aria-label="Speak">${I.mic}</button><span></span>`}</div>`;
+  },
+  result(){
+    const L=S.last;
+    return bar("Test finished",1)+`<div class="body"><section class="sign"><p class="big">${L.right} of 20</p><p class="sub">recalled and pronounced well enough to be understood</p></section>${choice()}${missed(L.miss)}</div>`;
+  },
+  settings(){
+    const sw=(k,t,d)=>`<label class="row"><span>${t}${d?`<small>${d}</small>`:""}</span><input type="checkbox" data-s="${k}" ${S[k]?"checked":""}></label>`;
+    return bar("Settings",1)+`<div class="body">
+    <section class="grp"><h2>Voice</h2>
+      <label class="row"><span>Phone voice</span><select data-s="voice"><option value="">Best available</option>${voices.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===S.voice?"selected":""}>${esc(v.name)}</option>`).join("")}</select></label>
+      <label class="row col"><span>Google Cloud voice key<small>Optional. Gives a more natural voice than most phones have. The key is stored only in this browser.</small></span><input type="password" data-s="key" value="${esc(S.key)}" placeholder="Paste a key" autocomplete="off"></label>
+      ${S.key?`<label class="row"><span>Google voice</span><select data-s="gv"><option value="ja-JP-Neural2-B" ${S.gv.endsWith("B")?"selected":""}>Woman</option><option value="ja-JP-Neural2-C" ${S.gv.endsWith("C")?"selected":""}>Man</option></select></label>`:""}
+      <label class="row"><span>Speed</span><input type="range" min=".7" max="1.1" step=".05" value="${S.rate}" data-s="rate"></label>
+      <button class="sec" data-a="sample">Play a sample</button><p id="vmsg" class="fine" role="status"></p>
+      ${sw("auto","Play each phrase automatically")}
+    </section>
+    <section class="grp"><h2>Reading help</h2>${sw("ruby","Kana above kanji")}${sw("roma","Romaji")}</section>
+    <section class="grp"><h2>Schedule</h2>${sw("skip","Skip the weekly wait","Opens the test and the next set right away. Handy for trying out the app.")}
+      <button class="sec" data-a="reset">${scr.sure?"Tap again to erase all progress":"Erase my progress"}</button></section></div>`;
+  }
+};
+
+/* ---------- Moving around ---------- */
+let scr={n:"learn"},tab="learn",deep=false;
+function now(){
+  if(scr.n==="card")return P[scr.c][scr.set*10+scr.k];
+  if(scr.n==="exam"){const[c,i]=scr.q[scr.k];return P[c][i]}
+  return P[scr.c][scr.q[scr.k]];
+}
+function render(){
+  if(scr.n==="learn"||scr.n==="test")tick();
+  const c=scr.n==="exam"?scr.q[scr.k][0]:scr.c;
+  $("#app").className=c==="h"?"hear":"say";
+  $("#app").innerHTML=V[scr.n]();
+}
+function go(n,o={}){
+  stopAll();
+  const home=n==="learn"||n==="test";
+  scr={n,...o};if(home)tab=n;
+  try{
+    if(!home&&!deep){deep=true;history.pushState(1,"")}
+    else if(home&&deep){deep=false;history.back()}
+  }catch(e){}
+  render();
+  const t=$(".tt");if(t)t.focus({preventScroll:true});
+}
+function up(){
+  if(scr.n==="exam"&&!confirm("Leave the test? Your answers so far won't be saved.")){
+    if(!deep){deep=true;try{history.pushState(1,"")}catch(e){}}
+    return;
+  }
+  if(scr.n==="card"||scr.n==="quiz")go("list",{c:scr.c,set:scr.set});else go(tab);
+}
+window.addEventListener("popstate",()=>{if(deep){deep=false;up()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopAll();else if(scr.n==="learn"||scr.n==="test")render()});
+
+function openCard(k){go("card",{c:scr.c,set:scr.set,k});if(S.auto)speak(now().tts)}
+function openQuiz(){go("quiz",{c:scr.c,set:scr.set,q:shuffle(ids(scr.c,scr.set)),k:0,right:0,miss:[],pick:null,opts:null})}
+function settle(v,r){
+  const[c,i]=scr.q[scr.k];
+  scr.show=true;scr.r=r;scr.log.push({id:c+i,v});
+  if(r)mark(c,i,v);
+  render();if(S.auto)speak(now().tts);
+}
+const A={
+  tab:v=>go(v),
+  back:()=>up(),
+  settings:()=>go("settings"),
+  set(v){vs=Math.min(S.set,Math.max(0,vs+ +v));render()},
+  list:v=>go("list",{c:v,set:vs}),
+  card:v=>openCard(+v),
+  step(v){const k=scr.k+ +v;k>9?openQuiz():openCard(k)},
+  quiz:()=>openQuiz(),
+  other:()=>go("list",{c:scr.c==="s"?"h":"s",set:scr.set}),
+  hear:()=>speak(now().tts),
+  slow:()=>speak(now().tts,true),
+  word(v){const k=now().tk[+v].kana;speak({"は":"わ","へ":"え"}[k]||k,true)},
+  say:v=>speak(P[v[0]][+v.slice(1)].tts),
+  mine(){hush();player.src=mine;player.play().catch(()=>{})},
+  ear(){byEar=true;A.mic()},
+  rate(v){if(scr.cb)scr.cb({score:+v?1:.5,self:true})},
+  mic(){
+    if(rec){rec.halt();return}
+    if(tape){tape.stop();return}
+    const p=now();
+    if(scr.n==="card"){
+      const{c,set,k}=scr;
+      talk(p,r=>{
+        mark(c,set*10+k,r.score);
+        $("#fb").innerHTML=feedback(p,r);
+        $(".stops").outerHTML=stops(c,set,k);
+        $("#fb").scrollIntoView({block:"nearest"});
+      });
+    }else talk(p,r=>{
+      scr.tries++;
+      if(r.self||r.score>=PASS||scr.tries>1)settle(r.score,r);
+      else{scr.r=r;render()}
+    });
+  },
+  pick(v){
+    const i=scr.q[scr.k];scr.pick=+v;
+    if(scr.pick===i)scr.right++;else scr.miss.push(scr.c+i);
+    render();speak(P[scr.c][i].tts);
+  },
+  qnext(){
+    hush();scr.k++;scr.pick=null;scr.opts=null;
+    if(scr.k>=scr.q.length){const id=scr.c+scr.set;S.quiz[id]=Math.max(S.quiz[id]||0,scr.right);save()}
+    render();
+  },
+  exam:()=>go("exam",{q:shuffle([...ids("s",S.set).map(i=>["s",i]),...ids("h",S.set).map(i=>["h",i])]),k:0,tries:0,r:null,show:false,log:[]}),
+  reveal(){stopAll();settle(0,null)},
+  xnext(){
+    if(scr.k<scr.q.length-1){go("exam",{q:scr.q,k:scr.k+1,tries:0,r:null,show:false,log:scr.log});return}
+    S.last={right:scr.log.filter(x=>x.v>=PASS).length,miss:scr.log.filter(x=>x.v<PASS).map(x=>x.id),date:today()};
+    save();tab="test";go("result");
+  },
+  move(v){
+    S.next=+v?{set:(S.set+1)%20,rep:0,on:nextStart()}:{set:S.set,rep:S.rep+1,on:nextStart()};
+    save();tick();go(S.next?"test":"learn");
+  },
+  undo(){S.next=null;save();render()},
+  async sample(){
+    voiceErr="";await speak("すみません、駅はどこですか");
+    const m=$("#vmsg");if(m)m.textContent=voiceErr||(S.key?"Playing the Google voice.":"Playing the phone's voice.");
+  },
+  reset(){
+    if(!scr.sure){scr.sure=true;render();return}
+    const{rate,voice,key,gv}=S;S={...base(),rate,voice,key,gv};vs=0;save();go("learn");
+  }
+};
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");
+  if(b&&!b.disabled)A[b.dataset.a](b.dataset.v);
+});
+document.addEventListener("change",e=>{
+  const el=e.target,k=el.dataset.s;if(!k)return;
+  S[k]=el.type==="checkbox"?el.checked:k==="rate"?+el.value:el.value.trim();
+  save();if(k==="key")render();
+});
+render();
+</script>
+</body>
+</html>
